@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Eye, EyeOff, Plane, Loader2, AlertCircle } from "lucide-react";
 import { authApi } from "../api/authApi";
 import { useAuth } from "../context/AuthContext";
@@ -9,8 +9,6 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function validate(formData) {
   const errors = {};
- 
-
 
   const email = formData.email.trim();
   if (!email) errors.email = "Enter your email address.";
@@ -31,11 +29,12 @@ function LoginPage() {
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-   const [showForgotModal, setShowForgotModal] = useState(false);
-const [resetEmail, setResetEmail] = useState("");
-const [resetMessage, setResetMessage] = useState("");
+  const [showForgotModal, setShowForgotModal] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetMessage, setResetMessage] = useState("");
   const [sendingReset, setSendingReset] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const { loginUser } = useAuth();
 
   // Honeypot field — invisible to real users, catches basic bots that
@@ -64,7 +63,8 @@ const [resetMessage, setResetMessage] = useState("");
       password: formData.password,
     });
     loginUser(res.data.token, res.data.user);
-    navigate("/");
+    const targetPath = location.state?.returnUrl || "/";
+    navigate(targetPath);
   } catch (err) {
     setFormError(err.response?.data?.message || "Invalid credentials. Please try again.");
   } finally {
