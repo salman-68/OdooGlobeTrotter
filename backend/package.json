@@ -5,7 +5,7 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
-    "@prisma/client": "^7.9.1",
+    "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
@@ -15,6 +15,14 @@
   },
   "devDependencies": {
     "nodemon": "^3.1.14",
-    "prisma": "^7.9.1"
-  }
+    "prisma": "^6.19.3"
+  },
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
 }
