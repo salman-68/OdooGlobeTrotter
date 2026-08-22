@@ -51,7 +51,7 @@ const [sendingReset, setSendingReset] = useState(false);
     event.preventDefault();
     setFormError("");
 
-    if (honeypotRef.current?.value) return; // silently drop bot submissions
+    if (honeypotRef.current?.value) return;
 
     const nextErrors = validate(formData);
     setErrors(nextErrors);
@@ -62,10 +62,6 @@ const [sendingReset, setSendingReset] = useState(false);
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        // credentials: "include" lets the backend set an httpOnly,
-        // Secure, SameSite cookie for the session — never store the
-        // auth token in localStorage/sessionStorage where any XSS
-        // on the page could read it.
         credentials: "include",
         body: JSON.stringify({
           email: formData.email.trim(),
@@ -74,16 +70,14 @@ const [sendingReset, setSendingReset] = useState(false);
         }),
       });
 
+      const data = await response.json().catch(() => ({}));
+
       if (!response.ok) {
-        // Deliberately generic message: don't reveal whether the
-        // email exists or the password was wrong (avoids user
-        // enumeration attacks).
-        setFormError("Incorrect email or password. Please try again.");
+        setFormError(data.message || "Incorrect email or password. Please try again.");
         return;
       }
 
-      // Never log credentials. On success, the backend has already
-      // set the session cookie — just move the user forward.
+      localStorage.setItem("authUser", JSON.stringify(data.user || { email: formData.email.trim() }));
       window.location.assign("/dashboard");
     } catch (err) {
       setFormError("Something went wrong. Check your connection and try again.");

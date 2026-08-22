@@ -71,12 +71,40 @@ function RegisterPage() {
     fileInputRef.current?.click();
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
-    console.log("User Data:", formData);
+    const payload = new FormData();
+    payload.append("firstName", formData.firstName.trim());
+    payload.append("lastName", formData.lastName.trim());
+    payload.append("email", formData.email.trim());
+    payload.append("password", formData.password);
+    payload.append("phoneNumber", formData.phoneNumber.trim());
+    payload.append("city", formData.city.trim());
+    payload.append("country", formData.country);
+    payload.append("additionalInfo", formData.additionalInfo.trim());
+    if (formData.profilePhoto) payload.append("profilePhoto", formData.profilePhoto);
 
-    alert("Registration form submitted successfully!");
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        credentials: "include",
+        body: payload,
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        alert(data.message || "Registration failed. Please try again.");
+        return;
+      }
+
+      localStorage.setItem("authUser", JSON.stringify(data.user || { email: formData.email.trim() }));
+      alert("Registration successful! Please sign in.");
+      navigate("/login");
+    } catch (error) {
+      alert("Something went wrong. Please check your connection and try again.");
+    }
   };
 
   return (
