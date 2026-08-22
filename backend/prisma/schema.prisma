@@ -1,3 +1,12 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
 model User {
   id              Int      @id @default(autoincrement())
   firstName       String
@@ -8,6 +17,38 @@ model User {
   city            String?
   country         String?
   additionalInfo  String?
-  profilePhoto String?
+  profilePhotoUrl String?
+  trips           Trip[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
+}
 
+model Trip {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  coverImage  String?
+  destination String
+  startDate   String
+  endDate     String
+  status      String   @default("Completed")
+  category    String?
+  budget      Float?
+  userId      Int?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+}
+
+model Destination {
+  id          Int      @id @default(autoincrement())
+  name        String
+  country     String
+  region      String?
+  coverImage  String
+  description String?
+  highlights  String?
+  featured    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
 }

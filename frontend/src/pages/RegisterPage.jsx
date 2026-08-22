@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { authApi } from "../api/authApi";
+import { useAuth } from "../context/AuthContext";
 import {
   Camera,
   User,
@@ -17,6 +19,7 @@ import {
 function RegisterPage() {
   const fileInputRef = useRef(null);
   const navigate = useNavigate();
+  const { loginUser } = useAuth();
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -71,13 +74,20 @@ function RegisterPage() {
     fileInputRef.current?.click();
   };
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
-
-    console.log("User Data:", formData);
-
-    alert("Registration form submitted successfully!");
-  };
+ const handleSubmit = async (event) => {
+  event.preventDefault();
+  try {
+    const { profilePhoto, ...payload } = formData;
+    const res = await authApi.register({
+      ...payload,
+      profilePhotoUrl: profilePreview || null,
+    });
+    loginUser(res.data.token, res.data.user);
+    navigate("/");
+  } catch (err) {
+    alert(err.response?.data?.message || "Registration failed");
+  }
+};
 
   return (
     <div className="min-h-screen bg-slate-100 flex items-center justify-center p-6">
@@ -414,14 +424,12 @@ function RegisterPage() {
 
         <p className="mt-6 text-center text-sm text-slate-500">
           Already have an account?
-
-          <button
-            type="button"
-            onClick={() => navigate("/login")}
+          <Link
+            to="/login"
             className="ml-1 font-semibold text-orange-600 hover:text-orange-700"
           >
             Sign in
-          </button>
+          </Link>
         </p>
 
       </div>

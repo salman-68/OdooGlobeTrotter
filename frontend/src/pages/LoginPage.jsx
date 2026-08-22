@@ -1,7 +1,8 @@
 import { useState, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Plane, Loader2, AlertCircle } from "lucide-react";
-import Navbar from "../components/common/Navbar";
+import { authApi } from "../api/authApi";
+import { useAuth } from "../context/AuthContext";
 
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -33,7 +34,9 @@ function LoginPage() {
    const [showForgotModal, setShowForgotModal] = useState(false);
 const [resetEmail, setResetEmail] = useState("");
 const [resetMessage, setResetMessage] = useState("");
-const [sendingReset, setSendingReset] = useState(false);
+  const [sendingReset, setSendingReset] = useState(false);
+  const navigate = useNavigate();
+  const { loginUser } = useAuth();
 
   // Honeypot field — invisible to real users, catches basic bots that
   // auto-fill every input on the page. Backend should reject any
@@ -47,50 +50,27 @@ const [sendingReset, setSendingReset] = useState(false);
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
   };
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    setFormError("");
+ const handleSubmit = async (event) => {
+  event.preventDefault();
+  setFormError("");
+  const nextErrors = validate(formData);
+  setErrors(nextErrors);
+  if (Object.keys(nextErrors).length > 0) return;
 
-    if (honeypotRef.current?.value) return; // silently drop bot submissions
-
-    const nextErrors = validate(formData);
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
-
-    setIsSubmitting(true);
-    try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        // credentials: "include" lets the backend set an httpOnly,
-        // Secure, SameSite cookie for the session — never store the
-        // auth token in localStorage/sessionStorage where any XSS
-        // on the page could read it.
-        credentials: "include",
-        body: JSON.stringify({
-          email: formData.email.trim(),
-          password: formData.password,
-          rememberMe,
-        }),
-      });
-
-      if (!response.ok) {
-        // Deliberately generic message: don't reveal whether the
-        // email exists or the password was wrong (avoids user
-        // enumeration attacks).
-        setFormError("Incorrect email or password. Please try again.");
-        return;
-      }
-
-      // Never log credentials. On success, the backend has already
-      // set the session cookie — just move the user forward.
-      window.location.assign("/dashboard");
-    } catch (err) {
-      setFormError("Something went wrong. Check your connection and try again.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  setIsSubmitting(true);
+  try {
+    const res = await authApi.login({
+      email: formData.email.trim(),
+      password: formData.password,
+    });
+    loginUser(res.data.token, res.data.user);
+    navigate("/");
+  } catch (err) {
+    setFormError(err.response?.data?.message || "Invalid credentials. Please try again.");
+  } finally {
+    setIsSubmitting(false);
+  }
+};
   const handleForgotPassword = async (event) => {
   event.preventDefault();
 
