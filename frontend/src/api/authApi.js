@@ -4,4 +4,5 @@ export const authApi = {
   register: (data) => axiosClient.post("/auth/register", data),
   login: (data) => axiosClient.post("/auth/login", data),
   getMe: () => axiosClient.get("/auth/me"),
+  updateProfile: (data) => axiosClient.put("/auth/profile", data),
 };

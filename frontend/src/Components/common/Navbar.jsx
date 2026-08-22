@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Search, Bell, User, LogOut, PlusCircle, Compass, Menu, X } from "lucide-react";
+import { Search, Bell, User, LogOut, PlusCircle, Compass, Menu, X, ShieldCheck } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
 export default function Navbar({ searchQuery, setSearchQuery, onOpenPlanModal }) {
@@ -24,10 +24,10 @@ export default function Navbar({ searchQuery, setSearchQuery, onOpenPlanModal })
 
   const navItems = [
     { label: "Home", path: "/" },
-    { label: "My Trips", path: "/#previous-trips" },
-    { label: "Build Itinerary", action: onOpenPlanModal },
+    { label: "My Trips", path: "/my-trips" },
+    { label: "Build Itinerary", path: "/create" },
     { label: "Community", path: "/#regional-selections" },
-    { label: "Calendar", path: "/#previous-trips" },
+    { label: "Profile", path: "/profile" },
   ];
 
   return (
@@ -133,16 +133,38 @@ export default function Navbar({ searchQuery, setSearchQuery, onOpenPlanModal })
                         </p>
                         <p className="text-xs text-slate-500 truncate">{user?.email}</p>
                       </div>
-                      <button
-                        onClick={() => {
-                          setDropdownOpen(false);
-                          if (onOpenPlanModal) onOpenPlanModal();
-                        }}
+                      <Link
+                        to="/profile"
+                        onClick={() => setDropdownOpen(false)}
+                        className="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-orange-50 hover:text-orange-600 flex items-center gap-2 transition-colors cursor-pointer"
+                      >
+                        <User size={16} />
+                        My Profile & Settings
+                      </Link>
+                      <Link
+                        to="/my-trips"
+                        onClick={() => setDropdownOpen(false)}
+                        className="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-orange-50 hover:text-orange-600 flex items-center gap-2 transition-colors cursor-pointer"
+                      >
+                        <Compass size={16} />
+                        My Itineraries
+                      </Link>
+                      <Link
+                        to="/create"
+                        onClick={() => setDropdownOpen(false)}
                         className="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-orange-50 hover:text-orange-600 flex items-center gap-2 transition-colors cursor-pointer"
                       >
                         <PlusCircle size={16} />
-                        Plan New Trip
-                      </button>
+                        Build New Itinerary
+                      </Link>
+                      <Link
+                        to="/admin"
+                        onClick={() => setDropdownOpen(false)}
+                        className="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-orange-50 hover:text-orange-600 flex items-center gap-2 transition-colors cursor-pointer"
+                      >
+                        <ShieldCheck size={16} className="text-orange-500" />
+                        Admin Console
+                      </Link>
                       <button
                         onClick={() => {
                           setDropdownOpen(false);

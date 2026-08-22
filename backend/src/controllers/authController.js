@@ -232,8 +232,60 @@ const getMe = async (req, res) => {
   }
 };
 
+// =============================
+// UPDATE USER PROFILE
+// =============================
+const updateProfile = async (req, res) => {
+  try {
+    const {
+      firstName,
+      lastName,
+      phoneNumber,
+      city,
+      country,
+      additionalInfo,
+      profilePhotoUrl,
+    } = req.body;
+
+    const updatedUser = await prisma.user.update({
+      where: { id: req.user.userId },
+      data: {
+        firstName: firstName !== undefined ? firstName.trim() : undefined,
+        lastName: lastName !== undefined ? lastName.trim() : undefined,
+        phoneNumber: phoneNumber !== undefined ? phoneNumber?.trim() || null : undefined,
+        city: city !== undefined ? city?.trim() || null : undefined,
+        country: country !== undefined ? country?.trim() || null : undefined,
+        additionalInfo: additionalInfo !== undefined ? additionalInfo?.trim() || null : undefined,
+        profilePhotoUrl: profilePhotoUrl !== undefined ? profilePhotoUrl?.trim() || null : undefined,
+      },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        phoneNumber: true,
+        city: true,
+        country: true,
+        additionalInfo: true,
+        profilePhotoUrl: true,
+        createdAt: true,
+      },
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      user: updatedUser,
+    });
+  } catch (error) {
+    console.error("UPDATE PROFILE ERROR:", error);
+    return res.status(500).json({ message: "Failed to update profile" });
+  }
+};
+
 module.exports = {
   register,
   login,
   getMe,
+  updateProfile,
 };
