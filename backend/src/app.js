@@ -1,7 +1,8 @@
 const express = require('express');
 const cors = require('cors');
-
+const stopRoutes = require("./routes/stopRoutes");  
 const authRoutes = require("./routes/authRoutes");
+const tripRoutes = require("./routes/tripRoutes");
 require('dotenv').config();
 const prisma = require("./lib/prisma");
 const app = express();
@@ -40,7 +41,16 @@ app.get("/api/health/db", async (req, res) => {
 app.use("/api/auth", authRoutes);
 
 
-const tripRoutes = require("./routes/tripRoutes");
+
 
 app.use("/api/trips", tripRoutes);
+
+app.use("/api/stops", stopRoutes);
+
+
+app.use((req, res) => {
+  res.status(404).json({
+    message: "Route not found",
+  });
+});
 module.exports = app;

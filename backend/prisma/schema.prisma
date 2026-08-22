@@ -29,3 +29,28 @@ model Trip {
 
 }
 
+model Stop {
+  id         Int      @id @default(autoincrement())
+  city       String
+
+  startDate  DateTime
+  endDate    DateTime
+
+  tripId     Int
+  trip       Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  activities Activity[]
+}
+
+model Activity {
+  id       Int     @id @default(autoincrement())
+  title    String
+  category String
+  time     String?
+  notes    String?
+  cost     Float   @default(0)
+
+  stopId   Int
+  stop     Stop    @relation(fields: [stopId], references: [id], onDelete: Cascade)
+}
+
