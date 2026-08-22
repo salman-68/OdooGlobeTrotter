@@ -38,4 +38,9 @@ app.get("/api/health/db", async (req, res) => {
   }
 });
 app.use("/api/auth", authRoutes);
+
+
+const tripRoutes = require("./routes/tripRoutes");
+
+app.use("/api/trips", tripRoutes);
 module.exports = app;
